@@ -1,6 +1,6 @@
 # Always-On Harness
 
-A single-user terminal agent that keeps working after its client disconnects. Send a message, close the terminal, and read the reply from the outbox later. The worker uses the Claude Agent SDK for conversation and SQLite for everything that needs to survive a restart.
+A single-user terminal agent that keeps working after its client disconnects. Send a message, close the terminal, and read the reply from the outbox later. The worker uses OpenRouter or the Claude Agent SDK for conversation and SQLite for everything that needs to survive a restart.
 
 ## Run locally
 
@@ -54,7 +54,7 @@ Use `outbox --after 5` to read entries newer than ID 5. To refuse a proposed cha
 
 The inbox accepts messages while the worker is offline. Each pass moves due timers into the inbox and selects the oldest eligible event. A timer delivers its stored text directly to the outbox. An overdue reminder fires on the first available pass after restart.
 
-For a free-form message, the worker sends Claude the latest 32 approved notes and six prior outbox entries paired with their inputs. Claude can answer, propose a note, or propose a reminder. Built-in tools are disabled. Only the owner's CLI can approve a proposal. Approval saves the note or starts the countdown in the same transaction that records the decision.
+For a free-form message, the worker sends the selected model the latest 32 approved notes and six prior outbox entries paired with their inputs. The model can answer, propose a note, or propose a reminder. Built-in tools are disabled. Only the owner's CLI can approve a proposal. Approval saves the note or starts the countdown in the same transaction that records the decision.
 
 The database lives at `state/harness.db`. Set `HARNESS_STATE` to the same absolute directory for all clients and the worker to use another location. A file lock allows one worker per directory. Replies and completion markers commit together. A crash during a model call can repeat that call. Failed calls retry after five and ten seconds, then leave a failure message in the outbox.
 

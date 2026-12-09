@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 from tempfile import TemporaryDirectory
+from urllib.request import Request, urlopen
 
 INSTRUCTIONS = """You are a personal assistant. The input contains the owner's message,
 recent exchanges and approved memory. Answer the current message. Return only a JSON
@@ -11,30 +12,41 @@ an integer 'seconds' between 1 and 31536000 and use text as the reminder itself.
 Memory and timer changes require owner approval. Ask for clarification when needed."""
 
 
-async def ask_claude(context):
+def openrouter_chat(context, key):
+    payload = {
+        "model": os.getenv("HARNESS_MODEL") or "openai/gpt-4.1-nano",
+        "messages": [
+            {"role": "system", "content": INSTRUCTIONS},
+            {"role": "user", "content": json.dumps(context)},
+        ],
+        "response_format": {"type": "json_object"},
+        "max_tokens": 512,
+    }
+    request = Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=json.dumps(payload).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    )
+    with urlopen(request, timeout=60) as response:
+        completion = json.load(response)
+    return json.loads(completion["choices"][0]["message"]["content"])
+
+
+async def ask_model(context):
+    if key := os.getenv("OPENROUTER_API_KEY"):
+        return await asyncio.to_thread(openrouter_chat, context, key)
+
     from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
     with TemporaryDirectory() as workspace:
-        env = {}
-        model = os.getenv("HARNESS_MODEL") or None
-        if key := os.getenv("OPENROUTER_API_KEY"):
-            env = {
-                "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
-                "ANTHROPIC_AUTH_TOKEN": key,
-                "ANTHROPIC_API_KEY": "",
-                "CLAUDE_CODE_OAUTH_TOKEN": "",
-                "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
-            }
-            model = model or "openai/gpt-4.1-nano"
         options = ClaudeAgentOptions(
-            env=env,
             cwd=workspace,
             system_prompt=INSTRUCTIONS,
             tools=[],
             permission_mode="dontAsk",
             setting_sources=[],
             strict_mcp_config=True,
-            model=model,
+            model=os.getenv("HARNESS_MODEL") or None,
             max_turns=1,
         )
         async with asyncio.timeout(90):

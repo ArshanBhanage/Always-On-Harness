@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from brain import ask_claude
+from brain import ask_model
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS inbox (
@@ -94,7 +94,7 @@ def command(text, memory):
     return {"kind": "reply", "text": "Use /recall, /remember TEXT, or /remind SECONDS TEXT."}
 
 
-async def step(db, ask=ask_claude, now=None):
+async def step(db, ask=ask_model, now=None):
     now = int(time.time()) if now is None else now
     release_timers(db, now)
     event = db.execute("SELECT * FROM inbox WHERE done=0 AND available<=? ORDER BY id LIMIT 1", (now,)).fetchone()
