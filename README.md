@@ -2,7 +2,7 @@
 
 A single-user terminal agent that keeps working after its client disconnects. Send a message, close the terminal, and read the reply from the outbox later. The worker uses OpenRouter or the Claude Agent SDK for conversation and SQLite for everything that needs to survive a restart.
 
-[Watch the one-minute harness walkthrough](demo/walkthrough.mp4)
+[Watch the walkthrough on YouTube](https://youtu.be/TzoCDLfpZ1I) · [View the local MP4](demo/walkthrough.mp4)
 
 ## Run locally
 
