@@ -15,14 +15,26 @@ async def ask_claude(context):
     from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
     with TemporaryDirectory() as workspace:
+        env = {}
+        model = os.getenv("HARNESS_MODEL") or None
+        if key := os.getenv("OPENROUTER_API_KEY"):
+            env = {
+                "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+                "ANTHROPIC_AUTH_TOKEN": key,
+                "ANTHROPIC_API_KEY": "",
+                "CLAUDE_CODE_OAUTH_TOKEN": "",
+                "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+            }
+            model = model or "openrouter/auto"
         options = ClaudeAgentOptions(
+            env=env,
             cwd=workspace,
             system_prompt=INSTRUCTIONS,
             tools=[],
             permission_mode="dontAsk",
             setting_sources=[],
             strict_mcp_config=True,
-            model=os.getenv("HARNESS_MODEL") or None,
+            model=model,
             max_turns=1,
         )
         async with asyncio.timeout(90):

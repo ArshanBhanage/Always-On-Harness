@@ -10,10 +10,18 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on Linux o
 git clone https://github.com/ArshanBhanage/Always-On-Harness.git
 cd Always-On-Harness
 uv sync --locked
+```
+
+For OpenRouter, enter your API key in the worker terminal and start the worker. The key stays out of shell history. OpenRouter handles billing and model selection through `openrouter/auto`. Set `HARNESS_MODEL` to an OpenRouter model ID to choose one explicitly.
+
+```sh
+export OPENROUTER_API_KEY="$(uv run python -c 'from getpass import getpass; print(getpass("OpenRouter API key: "))')"
 uv run python harness.py run
 ```
 
-For natural-language requests, set `ANTHROPIC_API_KEY` in the worker environment before starting it. Optionally set `HARNESS_MODEL` to a Claude model available to that key. From another terminal in the same checkout, try a message.
+For a direct Anthropic connection, set `ANTHROPIC_API_KEY` alone. The worker selects OpenRouter whenever `OPENROUTER_API_KEY` is present and nonempty. For the offline walkthrough, simply run `uv run python harness.py run`.
+
+From another terminal in the same checkout, try a message.
 
 ```sh
 uv run python harness.py send 'Why does bread dough rise?'
@@ -52,7 +60,7 @@ The database lives at `state/harness.db`. Set `HARNESS_STATE` to the same absolu
 
 ## Run on a Linux server
 
-Clone into `~/Always-On-Harness` and run `uv sync --locked` there. For live Claude requests, place `ANTHROPIC_API_KEY=your-key` in `~/.config/always-on-harness.env` with file mode 600. Install the included systemd user service from the checkout.
+Clone into `~/Always-On-Harness` and run `uv sync --locked` there. For OpenRouter requests, place `OPENROUTER_API_KEY=your-key` in `~/.config/always-on-harness.env` with file mode 600. Install the included systemd user service from the checkout.
 
 ```sh
 mkdir -p ~/.config/systemd/user
