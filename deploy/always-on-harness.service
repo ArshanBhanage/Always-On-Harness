@@ -1,0 +1,14 @@
+[Unit]
+Description=Always-On Harness
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/Always-On-Harness
+ExecStart=%h/Always-On-Harness/.venv/bin/python harness.py run
+EnvironmentFile=-%h/.config/always-on-harness.env
+Restart=always
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target
