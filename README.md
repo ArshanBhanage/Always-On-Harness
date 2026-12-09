@@ -2,6 +2,8 @@
 
 A single-user terminal agent that keeps working after its client disconnects. Send a message, close the terminal, and read the reply from the outbox later. The worker uses OpenRouter or the Claude Agent SDK for conversation and SQLite for everything that needs to survive a restart.
 
+[Watch the one-minute harness walkthrough](demo/walkthrough.mp4)
+
 ## Run locally
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on Linux or macOS. Clone the repository and start the worker.
