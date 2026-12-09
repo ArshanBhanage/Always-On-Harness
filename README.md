@@ -12,7 +12,7 @@ cd Always-On-Harness
 uv sync --locked
 ```
 
-For OpenRouter, enter your API key in the worker terminal and start the worker. The key stays out of shell history. OpenRouter handles billing and model selection through `openrouter/auto`. Set `HARNESS_MODEL` to an OpenRouter model ID to choose one explicitly.
+For OpenRouter, enter your API key in the worker terminal and start the worker. The key stays out of shell history. The worker uses `openai/gpt-4.1-nano` by default and bills requests through OpenRouter. Set `HARNESS_MODEL` to an OpenRouter model ID to choose one explicitly.
 
 ```sh
 export OPENROUTER_API_KEY="$(uv run python -c 'from getpass import getpass; print(getpass("OpenRouter API key: "))')"

@@ -25,7 +25,7 @@ async def ask_claude(context):
                 "CLAUDE_CODE_OAUTH_TOKEN": "",
                 "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
             }
-            model = model or "openrouter/auto"
+            model = model or "openai/gpt-4.1-nano"
         options = ClaudeAgentOptions(
             env=env,
             cwd=workspace,
